@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+extracted/
+__pycache__/
+*.pyc
+docs-selftest.txt
+ROADMAP.md
+ROADMAP-archive.md
+legacy/*.exe
+.vs/
+*.user

@@ -1,0 +1,6 @@
+pystray
+pycaw
+comtypes
+pynput
+pillow
+pyinstaller
