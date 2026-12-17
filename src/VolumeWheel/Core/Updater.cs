@@ -103,14 +103,21 @@ namespace VolumeWheel.Core
         /// <summary>Подменить свой exe новым и перезапуститься.</summary>
         public static void ApplyAndRestart(string newExe)
         {
+            var cur = Apply(newExe);
+            Log.Info($"updated {CurrentText} -> new file, restarting");
+            Process.Start(new ProcessStartInfo(cur, "--updated") { UseShellExecute = false });
+        }
+
+        /// <summary>Положить новый exe на место текущего (старый — рядом с расширением .old).</summary>
+        public static string Apply(string newExe)
+        {
             var cur = Autostart.ExePath;
             var old = cur + ".old";
             if (File.Exists(old)) File.Delete(old);
             File.Move(cur, old);          // работающий exe можно переименовать
             try { File.Copy(newExe, cur); }
             catch { File.Move(old, cur); throw; }
-            Log.Info($"updated {CurrentText} -> new file, restarting");
-            Process.Start(new ProcessStartInfo(cur, "--updated") { UseShellExecute = false });
+            return cur;
         }
 
         public static void CleanupOld()

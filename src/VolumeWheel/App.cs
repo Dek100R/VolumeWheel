@@ -28,7 +28,7 @@ namespace VolumeWheel
             var mutex = new Mutex(true, MutexName, out bool created);
             if (!created)
             {
-                bool takeOver = updated || StopLegacy();
+                bool takeOver = updated || (!args.Contains("--smoke") && StopLegacy());
                 if (!takeOver)
                 {
                     try { EventWaitHandle.OpenExisting(ShowEventName).Set(); } catch { }
@@ -112,7 +112,7 @@ namespace VolumeWheel
             LoadTheme(this);
             Settings.Load();
             Updater.CleanupOld();
-            Autostart.Repair();
+            if (!smoke) Autostart.Repair();
 
             Audio = new AudioService(Dispatcher);
             Audio.VolumeChanged += OnVolumeChanged;
@@ -158,6 +158,12 @@ namespace VolumeWheel
                     ("Настройки", false, () => ShowSettings())).Pop();
             }
 
+            if (smoke && Environment.GetCommandLineArgs().Contains("--wheeltest"))
+            {
+                var w = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+                w.Tick += (s, a) => { w.Stop(); WheelTest(); };
+                w.Start();
+            }
             if (smoke)
             {
                 var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
@@ -166,6 +172,40 @@ namespace VolumeWheel
                 var q = new DispatcherTimer { Interval = TimeSpan.FromSeconds(7) };
                 q.Tick += (s, a) => { q.Stop(); Log.Info("smoke ok"); Quit(); };
                 q.Start();
+            }
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr extra; }
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct INPUT { public uint type; public MOUSEINPUT mi; }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint SendInput(uint n, INPUT[] inputs, int size);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+
+        /// <summary>Проверка всей цепочки: настоящий щелчок колеса у нижнего края -> громкость. Всё возвращается как было.</summary>
+        async void WheelTest()
+        {
+            Native.GetCursorPos(out var old);
+            float v0 = Audio.Level;
+            bool m0 = Audio.Muted;
+            try
+            {
+                var mon = Native.MonitorInfo(Native.MonitorFromPoint(new Native.POINT(0, 0), 1)).rcMonitor;
+                SetCursorPos((mon.Left + mon.Right) / 2, mon.Bottom - 2);
+                await Task.Delay(150);
+                void Wheel(int d) => SendInput(1, new[] { new INPUT { type = 0, mi = new MOUSEINPUT { mouseData = unchecked((uint)d), dwFlags = 0x0800 } } }, System.Runtime.InteropServices.Marshal.SizeOf(typeof(INPUT)));
+                Wheel(120); await Task.Delay(400);
+                float v1 = Audio.Level;
+                Wheel(-120); await Task.Delay(400);
+                float v2 = Audio.Level;
+                Log.Info($"wheeltest step={Settings.Current.Step} {v0:0.000} -> up {v1:0.000} -> down {v2:0.000} : {(v1 > v0 + 0.005 && v2 < v1 - 0.005 ? "PASS" : "FAIL")}");
+            }
+            catch (Exception e) { Log.Error("wheeltest", e); }
+            finally
+            {
+                SetCursorPos(old.X, old.Y);
+                Audio.Level = v0;
+                Audio.Muted = m0;
             }
         }
 

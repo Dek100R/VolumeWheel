@@ -38,6 +38,22 @@ namespace VolumeWheel
             }
 
             sb.AppendLine($"Volume Wheel {Updater.CurrentText} selftest {DateTime.Now:yyyy-MM-dd HH:mm:ss}, {Environment.OSVersion}, x64={Environment.Is64BitProcess}");
+            if (args.Contains("--update"))
+            {
+                // Проверка обновления целиком: найти, скачать, сверить сумму, заменить файл (без перезапуска).
+                UpdateInfo upd = null;
+                Check("update check", () => { upd = Updater.CheckAsync().GetAwaiter().GetResult(); return upd == null ? "новее нет" : "найдена " + upd.Version; });
+                if (upd != null)
+                    Check("update apply", () =>
+                    {
+                        var f = Updater.DownloadAsync(upd, null).GetAwaiter().GetResult();
+                        var cur = Updater.Apply(f);
+                        return "файл заменён, теперь версия " + System.Diagnostics.FileVersionInfo.GetVersionInfo(cur).ProductVersion;
+                    });
+                sb.AppendLine(fails == 0 ? "ИТОГ: ошибок нет" : $"ИТОГ: ошибок {fails}");
+                File.WriteAllText(outFile, sb.ToString(), Encoding.UTF8);
+                return fails;
+            }
             var app = new App(false, false, false, null);
             Check("theme", () => { App.LoadTheme(app); return app.Resources.MergedDictionaries[0].Count + " ресурсов"; });
             Settings.Load();

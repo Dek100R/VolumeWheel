@@ -61,7 +61,7 @@ namespace VolumeWheel.UI
         public const char Mute = '\uE74F', Speakers = '\uE7F5', Headphones = '\uE7F6', Headset = '\uE95B', Monitor = '\uE7F4',
             Bluetooth = '\uE702', Settings = '\uE713', Power = '\uE7E8', Check = '\uE73E', Close = '\uE8BB', Minimize = '\uE921',
             Mouse = '\uE962', Keyboard = '\uE92E', Gamepad = '\uE7FC', Phone = '\uE8EA', Download = '\uE896', Refresh = '\uE72C',
-            Info = '\uE946', Brush = '\uE790', Wheel = '\uE8B0', Apps = '\uE71D', Folder = '\uE838', Link = '\uE8A7', Sound = '\uE995';
+            Info = '\uE946', Brush = '\uE790', Wheel = '\uE962', Apps = '\uECAA', Folder = '\uE838', Link = '\uE8A7', Sound = '\uE995';
 
         public static char Volume(double level, bool muted)
         {
