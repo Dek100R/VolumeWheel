@@ -25,6 +25,7 @@ namespace VolumeWheel.Core
         Native.POINT lastPt;
         bool middleEaten;
         uint lastRehookLog;
+        int silentTicks;
 
         public MouseHook() { proc = Callback; }
 
@@ -70,13 +71,19 @@ namespace VolumeWheel.Core
 
         void Watchdog()
         {
+            // Курсор сдвинулся, а перехват молчит. Один раз — это может быть программный перенос курсора,
+            // два раза подряд — перехват снят Windows, ставим заново.
             Native.GetCursorPos(out var p);
             uint now = Native.GetTickCount();
             if ((p.X != lastPt.X || p.Y != lastPt.Y) && now - lastEvent > 1200)
             {
+                lastPt = p;
+                if (++silentTicks < 2) return;
+                silentTicks = 0;
                 if (now - lastRehookLog > 60000) { Log.Info("hook was silent, reinstalling"); lastRehookLog = now; }
                 Install();
             }
+            else silentTicks = 0;
         }
 
         IntPtr Callback(int n, IntPtr w, IntPtr l)

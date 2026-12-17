@@ -1,4 +1,4 @@
-# Рисует иконку программы (тёмный графит + золотой динамик) во всех размерах -> src\VolumeWheel\app.ico
+﻿# Рисует иконку программы (тёмный графит + золотой динамик) во всех размерах -> src\VolumeWheel\app.ico
 param([string]$Out = (Join-Path $PSScriptRoot '..\src\VolumeWheel\app.ico'))
 Add-Type -AssemblyName System.Drawing
 

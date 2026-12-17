@@ -1,4 +1,4 @@
-# Выпуск новой версии: сборка -> самопроверка -> dist\VolumeWheel.exe + .sha256 -> коммит, тег, GitHub Release.
+﻿# Выпуск новой версии: сборка -> самопроверка -> dist\VolumeWheel.exe + .sha256 -> коммит, тег, GitHub Release.
 # Пример: powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 2.1.0 -NotesFile notes.md
 param(
     [Parameter(Mandatory = $true)][string]$Version,
