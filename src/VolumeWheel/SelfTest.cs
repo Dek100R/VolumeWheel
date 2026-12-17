@@ -86,7 +86,7 @@ namespace VolumeWheel
                     f.Rebuild();
                     f.Show();
                     Pump(600);
-                    var r = Snap((FrameworkElement)f.Content, Path.Combine(render, "flyout.png"));
+                    var r = Snap(f, Path.Combine(render, "flyout.png"));
                     f.Close();
                     return r;
                 });
@@ -99,7 +99,7 @@ namespace VolumeWheel
                     {
                         w.Open(id);
                         Pump(500);
-                        res.Append(Snap((FrameworkElement)w.Content, Path.Combine(render, "settings-" + id + ".png")) + " ");
+                        res.Append(Snap(w, Path.Combine(render, "settings-" + id + ".png")) + " ");
                     }
                     w.Close();
                     return res.ToString();
@@ -109,11 +109,11 @@ namespace VolumeWheel
                     var t = new Toast("Доступна версия 2.1.0", "Новая версия Volume Wheel готова к установке. Займёт пару секунд.", 0,
                         ("Обновить", true, null), ("Позже", false, null), ("Пропустить", false, null)) { ShowActivated = false, Left = -30000, Top = -30000 };
                     t.Show(); Pump(400);
-                    var r1 = Snap((FrameworkElement)t.Content, Path.Combine(render, "toast.png"));
+                    var r1 = Snap(t, Path.Combine(render, "toast.png"));
                     t.Close();
                     var m = new MenuWindow(app) { ShowActivated = false, Left = -30000, Top = -30000 };
                     m.Show(); Pump(400);
-                    var r2 = Snap((FrameworkElement)m.Content, Path.Combine(render, "menu.png"));
+                    var r2 = Snap(m, Path.Combine(render, "menu.png"));
                     m.Close();
                     return r1 + " " + r2;
                 });
@@ -146,7 +146,7 @@ namespace VolumeWheel
                 Background = new SolidColorBrush(Color.FromRgb(0x2A, 0x2E, 0x38)), Content = wrap };
             host.Show();
             Pump(400);
-            var r = Snap((FrameworkElement)host.Content, path, new SolidColorBrush(Color.FromRgb(0x3A, 0x40, 0x4E)));
+            var r = Snap(host, path, new SolidColorBrush(Color.FromRgb(0x3A, 0x40, 0x4E)));
             host.Close();
             return r;
         }
@@ -163,13 +163,13 @@ namespace VolumeWheel
         static string Snap(FrameworkElement el, string path, Brush bg = null)
         {
             el.UpdateLayout();
-            double w = el.ActualWidth + el.Margin.Left + el.Margin.Right, h = el.ActualHeight + el.Margin.Top + el.Margin.Bottom;
+            double w = el.ActualWidth, h = el.ActualHeight;
             const double scale = 1.5;
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())
             {
                 dc.DrawRectangle(bg ?? new SolidColorBrush(Color.FromRgb(0x3A, 0x40, 0x4E)), null, new Rect(0, 0, w, h));
-                dc.DrawRectangle(new VisualBrush(el) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(el.Margin.Left, el.Margin.Top, el.ActualWidth, el.ActualHeight));
+                dc.DrawRectangle(new VisualBrush(el) { Stretch = Stretch.Fill, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, w, h) }, null, new Rect(0, 0, w, h));
             }
             var rtb = new RenderTargetBitmap((int)Math.Ceiling(w * scale), (int)Math.Ceiling(h * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
             rtb.Render(dv);

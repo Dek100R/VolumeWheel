@@ -253,7 +253,7 @@ namespace VolumeWheel.UI
             st.Children.Add(name);
             var card = new Border
             {
-                Width = 196, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(14), Child = st, Cursor = System.Windows.Input.Cursors.Hand,
+                Width = 186, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(14), Child = st, Cursor = System.Windows.Input.Cursors.Hand,
                 Background = new SolidColorBrush(sk.Light ? Color.FromRgb(0x2A, 0x2D, 0x35) : Color.FromRgb(0x18, 0x1A, 0x20)),
                 BorderBrush = sel ? Ui.B("Gold") : Ui.B("Stroke"), BorderThickness = new Thickness(sel ? 1.5 : 1),
             };
